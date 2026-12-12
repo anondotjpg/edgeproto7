@@ -1,3 +1,4 @@
+
 export const LEAGUES = [
   { key: "nba", label: "NBA", tag: 745, teamLeague: "nba" },
   { key: "nhl", label: "NHL", tag: 899, teamLeague: "nhl" },
@@ -577,11 +578,7 @@ function chooseMoneylineMarket(
     .filter((market) => isLikelyFullGameMoneylineMarket(event, market, leagueKey))
     .filter((market) => {
       const volume = getMarketVolume(market);
-
-      // Gamma sometimes omits volume fields on otherwise valid game markets.
-      // Enforce the threshold when volume is provided; don't discard a market
-      // solely because Gamma returned no volume value.
-      return volume === null || volume > MIN_MARKET_VOLUME;
+      return volume !== null && volume > MIN_MARKET_VOLUME;
     });
 
   return eligible.sort((a, b) => getMoneylineScore(b) - getMoneylineScore(a))[0];
