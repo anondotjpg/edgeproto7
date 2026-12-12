@@ -642,7 +642,7 @@ function EventHeader({ game, now }: { game: Game; now: number | null }) {
 
       <h1
         className={[
-          "mx-auto mt-3 hidden w-full items-start justify-center px-0 font-semibold leading-[1.08] tracking-tight text-white md:grid",
+          "mx-auto mt-3 hidden w-full items-center justify-center px-0 font-semibold leading-[1.08] tracking-tight text-white md:grid",
           hasVeryLongTeamLine
             ? "max-w-[720px] grid-cols-[minmax(0,286px)_auto_minmax(0,286px)] gap-6 text-[28px] lg:max-w-[790px] lg:grid-cols-[minmax(0,316px)_auto_minmax(0,316px)] lg:gap-7 lg:text-[31px]"
             : hasLongTeamLine
@@ -650,18 +650,26 @@ function EventHeader({ game, now }: { game: Game; now: number | null }) {
               : "max-w-[640px] grid-cols-[minmax(0,250px)_auto_minmax(0,250px)] gap-8 text-[29px] lg:max-w-[710px] lg:grid-cols-[minmax(0,280px)_auto_minmax(0,280px)] lg:gap-10 lg:text-[33px]",
         ].join(" ")}
       >
-        <span className="flex min-w-0 flex-col items-center justify-start pb-[0.14em] text-center">
-          <span className="block min-w-0 overflow-visible whitespace-nowrap">{awayTeamLineOne}</span>
-          <span className="block min-w-0 overflow-visible whitespace-nowrap">{awayTeamLineTwo}</span>
+        <span className="flex min-w-0 flex-col items-center justify-center text-center">
+          <span className="block min-w-0 overflow-visible whitespace-nowrap">
+            {awayTeamLineOne}
+          </span>
+          <span className="block min-w-0 overflow-visible whitespace-nowrap">
+            {awayTeamLineTwo}
+          </span>
         </span>
 
         <span className="self-center text-[15px] font-medium leading-none tracking-normal text-zinc-500 lg:text-[16px]">
           vs.
         </span>
 
-        <span className="flex min-w-0 flex-col items-center justify-start pb-[0.14em] text-center">
-          <span className="block min-w-0 overflow-visible whitespace-nowrap">{homeTeamLineOne}</span>
-          <span className="block min-w-0 overflow-visible whitespace-nowrap">{homeTeamLineTwo}</span>
+        <span className="flex min-w-0 flex-col items-center justify-center text-center">
+          <span className="block min-w-0 overflow-visible whitespace-nowrap">
+            {homeTeamLineOne}
+          </span>
+          <span className="block min-w-0 overflow-visible whitespace-nowrap">
+            {homeTeamLineTwo}
+          </span>
         </span>
       </h1>
 

@@ -1,4 +1,3 @@
-
 export const LEAGUES = [
   { key: "nba", label: "NBA", tag: 745, teamLeague: "nba" },
   { key: "nhl", label: "NHL", tag: 899, teamLeague: "nhl" },

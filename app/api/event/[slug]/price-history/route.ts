@@ -1,3 +1,4 @@
+
 import { NextResponse } from "next/server";
 import { findEventBySlug } from "@/lib/polymarket-event";
 
@@ -23,6 +24,14 @@ type PriceHistoryResponse = {
   error?: string;
 };
 
+type PolymarketHistoryResponse = {
+  data?: {
+    timestamp: number;
+    price: number;
+    resolution_seconds?: number;
+  }[];
+};
+
 const HISTORY_WINDOW_SECONDS = 4 * 60 * 60;
 const STEP_SECONDS = 5 * 60;
 
@@ -32,37 +41,44 @@ async function fetchTokenHistory(tokenId?: string): Promise<HistoryPoint[]> {
   const nowSeconds = Math.floor(Date.now() / 1000);
   const startTs = nowSeconds - HISTORY_WINDOW_SECONDS;
 
-  const url = new URL("https://clob.polymarket.com/prices-history");
-  url.searchParams.set("market", tokenId);
-  url.searchParams.set("startTs", String(startTs));
-  url.searchParams.set("endTs", String(nowSeconds));
-  url.searchParams.set("interval", "max");
-  url.searchParams.set("fidelity", "5");
+  const url = new URL(
+    "https://data-api.polymarket.com/v2/prices-history"
+  );
+
+  url.searchParams.set("token_id", tokenId);
+  url.searchParams.set("start", String(startTs));
+  url.searchParams.set("end", String(nowSeconds));
+  url.searchParams.set("bucket_seconds", String(STEP_SECONDS));
 
   const res = await fetch(url.toString(), {
     cache: "no-store",
   });
 
   if (!res.ok) {
+    console.error(
+      `[Polymarket History] Failed for token ${tokenId}: ${res.status}`
+    );
     return [];
   }
 
-  const data = await res.json();
-  const history = Array.isArray(data?.history) ? data.history : [];
+  const response: PolymarketHistoryResponse = await res.json();
+  const history = Array.isArray(response?.data) ? response.data : [];
 
   return history
-    .map((item: { t: unknown; p: unknown }) => ({
-      t: Number(item?.t),
-      p: Number(item?.p),
+    .map((item) => ({
+      t: Number(item.timestamp),
+      p: Number(item.price),
     }))
     .filter(
-      (item: { t: number; p: number }) =>
+      (item) =>
         Number.isFinite(item.t) &&
         Number.isFinite(item.p) &&
         item.t >= startTs &&
-        item.t <= nowSeconds
+        item.t <= nowSeconds &&
+        item.p >= 0 &&
+        item.p <= 1
     )
-    .sort((a: { t: number }, b: { t: number }) => a.t - b.t);
+    .sort((a, b) => a.t - b.t);
 }
 
 function buildTimeGrid(
@@ -85,23 +101,23 @@ function buildTimeGrid(
 
 function normalizeHistoryToGrid(
   rawHistory: HistoryPoint[],
-  grid: number[],
-  fallbackPrice = 0.5
+  grid: number[]
 ): HistoryPoint[] {
-  if (grid.length === 0) return [];
-
-  if (rawHistory.length === 0) {
-    return grid.map((t) => ({ t, p: fallbackPrice }));
+  if (grid.length === 0 || rawHistory.length === 0) {
+    return [];
   }
 
   const sorted = [...rawHistory].sort((a, b) => a.t - b.t);
 
   let historyIndex = 0;
   let lastKnownPrice: number | null = null;
-  const firstKnownPrice = sorted[0]?.p ?? fallbackPrice;
+  const firstKnownPrice = sorted[0].p;
 
   return grid.map((gridTs) => {
-    while (historyIndex < sorted.length && sorted[historyIndex].t <= gridTs) {
+    while (
+      historyIndex < sorted.length &&
+      sorted[historyIndex].t <= gridTs
+    ) {
       lastKnownPrice = sorted[historyIndex].p;
       historyIndex += 1;
     }
@@ -113,7 +129,9 @@ function normalizeHistoryToGrid(
   });
 }
 
-function deriveComplementHistory(history: HistoryPoint[]): HistoryPoint[] {
+function deriveComplementHistory(
+  history: HistoryPoint[]
+): HistoryPoint[] {
   return history.map((point) => ({
     t: point.t,
     p: Math.max(0, Math.min(1, 1 - point.p)),
@@ -150,10 +168,22 @@ export async function GET(
 
     const nowSeconds = Math.floor(Date.now() / 1000);
     const startTs = nowSeconds - HISTORY_WINDOW_SECONDS;
-    const grid = buildTimeGrid(startTs, nowSeconds, STEP_SECONDS);
 
-    let awayHistory = normalizeHistoryToGrid(awayRawHistory, grid);
-    let homeHistory = normalizeHistoryToGrid(homeRawHistory, grid);
+    const grid = buildTimeGrid(
+      startTs,
+      nowSeconds,
+      STEP_SECONDS
+    );
+
+    let awayHistory = normalizeHistoryToGrid(
+      awayRawHistory,
+      grid
+    );
+
+    let homeHistory = normalizeHistoryToGrid(
+      homeRawHistory,
+      grid
+    );
 
     if (awayRawHistory.length > 0 && homeRawHistory.length === 0) {
       homeHistory = deriveComplementHistory(awayHistory);
@@ -162,6 +192,14 @@ export async function GET(
     if (homeRawHistory.length > 0 && awayRawHistory.length === 0) {
       awayHistory = deriveComplementHistory(homeHistory);
     }
+
+    console.log("[Polymarket History]", {
+      slug,
+      awayTokenId,
+      homeTokenId,
+      awayPoints: awayRawHistory.length,
+      homePoints: homeRawHistory.length,
+    });
 
     return NextResponse.json({
       updatedAt: new Date().toISOString(),
@@ -177,6 +215,8 @@ export async function GET(
       },
     } satisfies PriceHistoryResponse);
   } catch (error) {
+    console.error("[Polymarket History] Error:", error);
+
     return NextResponse.json(
       {
         updatedAt: new Date().toISOString(),
