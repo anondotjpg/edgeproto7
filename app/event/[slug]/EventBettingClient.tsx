@@ -595,6 +595,7 @@ function isBetSelected(
   );
 }
 
+
 function EventHeader({ game, now }: { game: Game; now: number | null }) {
   const isLive = now !== null && getGameIsLive(game, now);
   const countdown =
@@ -615,6 +616,7 @@ function EventHeader({ game, now }: { game: Game; now: number | null }) {
     splitTeamNameIntoTwoLines(awayTeamName);
   const [homeTeamLineOne, homeTeamLineTwo] =
     splitTeamNameIntoTwoLines(homeTeamName);
+
   const longestTeamLineLength = Math.max(
     awayTeamLineOne.length,
     awayTeamLineTwo.trim().length,
@@ -636,7 +638,7 @@ function EventHeader({ game, now }: { game: Game; now: number | null }) {
         <FiArrowUpRight className="h-3.5 w-3.5" />
       </Link>
 
-      <div className="text-[11px] font-medium uppercase tracking-[0.18em] text-zinc-500 sm:text-[12px] hidden">
+      <div className="hidden text-[11px] font-medium uppercase tracking-[0.18em] text-zinc-500 sm:text-[12px]">
         {game.sport_title}
       </div>
 
@@ -654,9 +656,11 @@ function EventHeader({ game, now }: { game: Game; now: number | null }) {
           <span className="block min-w-0 overflow-visible whitespace-nowrap">
             {awayTeamLineOne}
           </span>
-          <span className="block min-w-0 overflow-visible whitespace-nowrap">
-            {awayTeamLineTwo}
-          </span>
+          {awayTeamLineTwo.trim() ? (
+            <span className="block min-w-0 overflow-visible whitespace-nowrap">
+              {awayTeamLineTwo}
+            </span>
+          ) : null}
         </span>
 
         <span className="self-center text-[15px] font-medium leading-none tracking-normal text-zinc-500 lg:text-[16px]">
@@ -667,9 +671,11 @@ function EventHeader({ game, now }: { game: Game; now: number | null }) {
           <span className="block min-w-0 overflow-visible whitespace-nowrap">
             {homeTeamLineOne}
           </span>
-          <span className="block min-w-0 overflow-visible whitespace-nowrap">
-            {homeTeamLineTwo}
-          </span>
+          {homeTeamLineTwo.trim() ? (
+            <span className="block min-w-0 overflow-visible whitespace-nowrap">
+              {homeTeamLineTwo}
+            </span>
+          ) : null}
         </span>
       </h1>
 
