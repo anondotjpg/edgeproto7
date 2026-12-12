@@ -600,6 +600,9 @@ export async function findEventBySlug(slug: string): Promise<EventOdds | null> {
 
     const res = await fetch(url.toString(), {
       cache: "no-store",
+      headers: {
+        "Accept-Encoding": "gzip",
+      },
     });
 
     if (!res.ok) {

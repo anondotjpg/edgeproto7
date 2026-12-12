@@ -898,6 +898,9 @@ export async function fetchLeagueGames(league: {
 
   const res = await fetch(url.toString(), {
     cache: "no-store",
+    headers: {
+      "Accept-Encoding": "gzip",
+    },
   });
 
   if (!res.ok) {
