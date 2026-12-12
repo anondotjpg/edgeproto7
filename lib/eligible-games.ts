@@ -8,6 +8,8 @@ export const LEAGUES = [
 ] as const;
 
 const MIN_MARKET_VOLUME = 100;
+const EVENTS_PAGE_SIZE = 100;
+const MAX_EVENT_PAGES = 10;
 
 export type LeagueKey = (typeof LEAGUES)[number]["key"];
 export type MarketKey = "h2h" | "spreads" | "totals";
@@ -575,7 +577,11 @@ function chooseMoneylineMarket(
     .filter((market) => isLikelyFullGameMoneylineMarket(event, market, leagueKey))
     .filter((market) => {
       const volume = getMarketVolume(market);
-      return volume !== null && volume > MIN_MARKET_VOLUME;
+
+      // Gamma sometimes omits volume fields on otherwise valid game markets.
+      // Enforce the threshold when volume is provided; don't discard a market
+      // solely because Gamma returned no volume value.
+      return volume === null || volume > MIN_MARKET_VOLUME;
     });
 
   return eligible.sort((a, b) => getMoneylineScore(b) - getMoneylineScore(a))[0];
@@ -891,23 +897,41 @@ export async function fetchLeagueGames(league: {
   tag: number;
   teamLeague: string;
 }): Promise<EventOdds[]> {
-  const url = new URL("https://gamma-api.polymarket.com/events");
-  url.searchParams.set("tag_id", String(league.tag));
-  url.searchParams.set("limit", "100");
-  url.searchParams.set("closed", "false");
+  // NFL game events can be several hundred entries into the tag results,
+  // after futures and player props. Fetch multiple pages instead of only the
+  // first 100 events. The cap prevents an unbounded scan of the Gamma API.
+  const events: PolymarketEvent[] = [];
 
-  const res = await fetch(url.toString(), {
-    cache: "no-store",
-    headers: {
-      "Accept-Encoding": "gzip",
-    },
-  });
+  for (let page = 0; page < MAX_EVENT_PAGES; page += 1) {
+    const url = new URL("https://gamma-api.polymarket.com/events");
+    url.searchParams.set("tag_id", String(league.tag));
+    url.searchParams.set("limit", String(EVENTS_PAGE_SIZE));
+    url.searchParams.set("offset", String(page * EVENTS_PAGE_SIZE));
+    url.searchParams.set("closed", "false");
 
-  if (!res.ok) {
-    throw new Error(`Failed with status ${res.status}`);
+    const res = await fetch(url.toString(), {
+      cache: "no-store",
+      headers: {
+        "Accept-Encoding": "gzip",
+      },
+    });
+
+    if (!res.ok) {
+      throw new Error(`Failed to fetch ${league.key} events at offset ${page * EVENTS_PAGE_SIZE}: ${res.status}`);
+    }
+
+    const pageEvents: PolymarketEvent[] = await res.json();
+
+    if (!Array.isArray(pageEvents) || pageEvents.length === 0) {
+      break;
+    }
+
+    events.push(...pageEvents);
+
+    if (pageEvents.length < EVENTS_PAGE_SIZE) {
+      break;
+    }
   }
-
-  const events: PolymarketEvent[] = await res.json();
 
   const builtGames = await Promise.all(
     events

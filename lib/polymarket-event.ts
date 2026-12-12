@@ -1,3 +1,4 @@
+
 export const LEAGUES = [
   { key: "nba", label: "NBA", tag: 745, teamLeague: "nba" },
   { key: "nhl", label: "NHL", tag: 899, teamLeague: "nhl" },
@@ -119,6 +120,9 @@ type PolymarketTeam = {
   createdAt: string | null;
   updatedAt: string | null;
 };
+
+const EVENTS_PAGE_SIZE = 100;
+const MAX_EVENT_PAGES = 10;
 
 const teamCache = new Map<string, PolymarketTeam | null>();
 
@@ -447,6 +451,7 @@ function isLikelyFullGameMoneylineMarket(
   ];
 
   const hasSignal = positiveSignals.some((signal) => combined.includes(signal));
+
   if (!hasSignal) {
     return false;
   }
@@ -473,6 +478,7 @@ function findOutcomeIndexForTeam(outcomes: string[], teamName: string): number {
 
   return outcomes.findIndex((outcome) => {
     const outcomeNorm = normalize(outcome);
+
     return (
       outcomeNorm === teamNorm ||
       teamNorm.includes(outcomeNorm) ||
@@ -593,46 +599,65 @@ export async function findEventBySlug(slug: string): Promise<EventOdds | null> {
   const normalizedRequestedSlug = normalizeSlug(slug);
 
   for (const league of LEAGUES) {
-    const url = new URL("https://gamma-api.polymarket.com/events");
-    url.searchParams.set("tag_id", String(league.tag));
-    url.searchParams.set("limit", "100");
-    url.searchParams.set("closed", "false");
+    // Scan multiple pages because NFL and other leagues can have
+    // game events hundreds of entries after futures and player props.
+    for (let page = 0; page < MAX_EVENT_PAGES; page += 1) {
+      const offset = page * EVENTS_PAGE_SIZE;
 
-    const res = await fetch(url.toString(), {
-      cache: "no-store",
-      headers: {
-        "Accept-Encoding": "gzip",
-      },
-    });
+      const url = new URL("https://gamma-api.polymarket.com/events");
+      url.searchParams.set("tag_id", String(league.tag));
+      url.searchParams.set("limit", String(EVENTS_PAGE_SIZE));
+      url.searchParams.set("offset", String(offset));
+      url.searchParams.set("closed", "false");
 
-    if (!res.ok) {
-      continue;
-    }
+      const res = await fetch(url.toString(), {
+        cache: "no-store",
+        headers: {
+          "Accept-Encoding": "gzip",
+        },
+      });
 
-    const events: PolymarketEvent[] = await res.json();
+      if (!res.ok) {
+        console.error(
+          `[${league.key}] Event fetch failed at offset ${offset}: ${res.status}`
+        );
+        break;
+      }
 
-    for (const event of events) {
-      if (event.archived === true || event.closed === true) continue;
+      const events: PolymarketEvent[] = await res.json();
 
-      const eventSlug = normalizeSlug(event.slug || "");
-      const markets = Array.isArray(event.markets) ? event.markets : [];
+      if (!Array.isArray(events) || events.length === 0) {
+        break;
+      }
 
-      for (const market of markets) {
-        if (market.archived === true || market.closed === true) continue;
-        if (market.acceptingOrders === false) continue;
+      for (const event of events) {
+        if (event.archived === true || event.closed === true) continue;
 
-        const marketSlug = normalizeSlug(market.slug || "");
-        const builtGame = await buildGameFromMarket(event, market, league);
+        const eventSlug = normalizeSlug(event.slug || "");
+        const markets = Array.isArray(event.markets) ? event.markets : [];
 
-        if (!builtGame) continue;
+        for (const market of markets) {
+          if (market.archived === true || market.closed === true) continue;
+          if (market.acceptingOrders === false) continue;
 
-        if (
-          normalizeSlug(builtGame.slug) === normalizedRequestedSlug ||
-          eventSlug === normalizedRequestedSlug ||
-          marketSlug === normalizedRequestedSlug
-        ) {
-          return builtGame;
+          const marketSlug = normalizeSlug(market.slug || "");
+          const builtGame = await buildGameFromMarket(event, market, league);
+
+          if (!builtGame) continue;
+
+          if (
+            normalizeSlug(builtGame.slug) === normalizedRequestedSlug ||
+            eventSlug === normalizedRequestedSlug ||
+            marketSlug === normalizedRequestedSlug
+          ) {
+            return builtGame;
+          }
         }
+      }
+
+      // A short page means there are no more results to scan.
+      if (events.length < EVENTS_PAGE_SIZE) {
+        break;
       }
     }
   }
