@@ -1,3 +1,4 @@
+
 import {
   CHAIN_CONFIG,
   DESTINATION_CONFIG,
@@ -60,20 +61,42 @@ export type RelayDepositQuote = {
   quote: unknown;
 };
 
-const RELAY_API_BASE = process.env.RELAY_API_BASE ?? "https://api.relay.link";
+const RELAY_API_BASE =
+  process.env.RELAY_API_BASE ?? "https://api.relay.link";
 
+/**
+ * Relay API authentication.
+ *
+ * Keep RELAY_API_KEY server-side.
+ * Never use NEXT_PUBLIC_RELAY_API_KEY.
+ */
 function relayHeaders(): Record<string, string> {
+  const apiKey = process.env.RELAY_API_KEY?.trim();
+
+  if (!apiKey) {
+    throw new Error(
+      "Missing RELAY_API_KEY environment variable. Add your Relay API key to the server environment.",
+    );
+  }
+
   return {
     "Content-Type": "application/json",
+    "x-api-key": apiKey,
   };
 }
 
 function isRecord(value: unknown): value is JsonRecord {
-  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+  return (
+    Boolean(value) &&
+    typeof value === "object" &&
+    !Array.isArray(value)
+  );
 }
 
 function readString(value: unknown) {
-  return typeof value === "string" && value.trim() ? value.trim() : null;
+  return typeof value === "string" && value.trim()
+    ? value.trim()
+    : null;
 }
 
 function walk(
@@ -141,7 +164,10 @@ function findDepositAddress(quote: unknown): string | null {
 function findRequestId(quote: unknown): string | null {
   if (isRecord(quote) && Array.isArray(quote.steps)) {
     for (const step of quote.steps) {
-      if (isRecord(step) && typeof step.requestId === "string") {
+      if (
+        isRecord(step) &&
+        typeof step.requestId === "string"
+      ) {
         return step.requestId;
       }
 
@@ -160,7 +186,9 @@ function findRequestId(quote: unknown): string | null {
               .split("requestId=")[1]
               ?.split("&")[0];
 
-            if (requestId) return requestId;
+            if (requestId) {
+              return requestId;
+            }
           }
         }
       }
@@ -186,7 +214,9 @@ function getQuoteDetails(quote: unknown): JsonRecord | null {
   return isRecord(details) ? details : null;
 }
 
-function parseRelayAmountResult(value: string): RelayAmountResult | null {
+function parseRelayAmountResult(
+  value: string,
+): RelayAmountResult | null {
   try {
     const parsed = JSON.parse(value);
 
@@ -208,7 +238,9 @@ function parseRelayAmountResult(value: string): RelayAmountResult | null {
   }
 }
 
-function stringifyRelayAmountResult(result: RelayAmountResult): string {
+function stringifyRelayAmountResult(
+  result: RelayAmountResult,
+): string {
   return JSON.stringify(result);
 }
 
@@ -224,7 +256,9 @@ function getCurrencySymbol(value: unknown) {
   return readString(value.symbol);
 }
 
-function getAmountFromCurrencyObject(value: unknown): RelayAmountResult | null {
+function getAmountFromCurrencyObject(
+  value: unknown,
+): RelayAmountResult | null {
   if (!isRecord(value)) return null;
 
   const amount =
@@ -281,7 +315,8 @@ function findCurrencyAmountInDetails(
     if (!isRecord(currencyInValue)) return null;
 
     const symbol = getCurrencySymbol(currencyInValue);
-    const amount = getAmountFromCurrencyObject(currencyInValue);
+    const amount =
+      getAmountFromCurrencyObject(currencyInValue);
 
     if (symbol === asset && amount) {
       return stringifyRelayAmountResult(amount);
@@ -309,7 +344,9 @@ function findCurrencyAmountInDetails(
     return null;
   });
 
-  return fallback ? parseRelayAmountResult(fallback) : null;
+  return fallback
+    ? parseRelayAmountResult(fallback)
+    : null;
 }
 
 function findCurrencyAmountOutDetails(
@@ -345,7 +382,8 @@ function findCurrencyAmountOutDetails(
     if (!isRecord(currencyOutValue)) return null;
 
     const symbol = getCurrencySymbol(currencyOutValue);
-    const amount = getAmountFromCurrencyObject(currencyOutValue);
+    const amount =
+      getAmountFromCurrencyObject(currencyOutValue);
 
     if (symbol === asset && amount) {
       return stringifyRelayAmountResult(amount);
@@ -373,10 +411,14 @@ function findCurrencyAmountOutDetails(
     return null;
   });
 
-  return fallback ? parseRelayAmountResult(fallback) : null;
+  return fallback
+    ? parseRelayAmountResult(fallback)
+    : null;
 }
 
-async function readRelayJson(response: Response): Promise<unknown> {
+async function readRelayJson(
+  response: Response,
+): Promise<unknown> {
   const text = await response.text();
 
   try {
@@ -391,15 +433,26 @@ async function readRelayJson(response: Response): Promise<unknown> {
   }
 }
 
-function getRelayErrorMessage(data: unknown, fallback: string): string {
+function getRelayErrorMessage(
+  data: unknown,
+  fallback: string,
+): string {
   if (!isRecord(data)) return fallback;
 
-  if (typeof data.message === "string") return data.message;
-  if (typeof data.error === "string") return data.error;
+  if (typeof data.message === "string") {
+    return data.message;
+  }
+
+  if (typeof data.error === "string") {
+    return data.error;
+  }
 
   const error = data.error;
 
-  if (isRecord(error) && typeof error.message === "string") {
+  if (
+    isRecord(error) &&
+    typeof error.message === "string"
+  ) {
     return error.message;
   }
 
@@ -452,12 +505,15 @@ export async function createRelayDepositQuote({
     refundTo: body.refundTo,
   });
 
-  const response = await fetch(`${RELAY_API_BASE}/quote/v2`, {
-    method: "POST",
-    headers: relayHeaders(),
-    body: JSON.stringify(body),
-    cache: "no-store",
-  });
+  const response = await fetch(
+    `${RELAY_API_BASE}/quote/v2`,
+    {
+      method: "POST",
+      headers: relayHeaders(),
+      body: JSON.stringify(body),
+      cache: "no-store",
+    },
+  );
 
   const quote = await readRelayJson(response);
 
@@ -478,20 +534,37 @@ export async function createRelayDepositQuote({
 
   const requestId = findRequestId(quote);
   const depositAddress = findDepositAddress(quote);
-  const amountIn = findCurrencyAmountInDetails(quote, origin.asset);
+
+  const amountIn = findCurrencyAmountInDetails(
+    quote,
+    origin.asset,
+  );
+
   const amountOut = findCurrencyAmountOutDetails(
     quote,
     DESTINATION_CONFIG.asset,
   );
 
   if (!requestId) {
-    console.log("[relay] missing requestId", { chain, quote });
-    throw new Error("Relay quote did not return a requestId.");
+    console.log("[relay] missing requestId", {
+      chain,
+      quote,
+    });
+
+    throw new Error(
+      "Relay quote did not return a requestId.",
+    );
   }
 
   if (!depositAddress) {
-    console.log("[relay] missing depositAddress", { chain, quote });
-    throw new Error("Relay quote did not return a deposit address.");
+    console.log("[relay] missing depositAddress", {
+      chain,
+      quote,
+    });
+
+    throw new Error(
+      "Relay quote did not return a deposit address.",
+    );
   }
 
   if (!amountIn) {
@@ -513,9 +586,13 @@ export async function createRelayDepositQuote({
     amountInAtomic: amountIn.amount,
     amountInDisplay: amountIn.amountFormatted,
 
-    quotedAmountOutAtomic: amountOut?.amount ?? destinationAmountAtomic.toString(),
+    quotedAmountOutAtomic:
+      amountOut?.amount ??
+      destinationAmountAtomic.toString(),
+
     quotedAmountOutDisplay:
-      amountOut?.amountFormatted ?? usdcAtomicToDisplay(destinationAmountAtomic),
+      amountOut?.amountFormatted ??
+      usdcAtomicToDisplay(destinationAmountAtomic),
 
     originChainId: origin.relayChainId,
     originCurrency: origin.relayOriginCurrency,
@@ -532,7 +609,10 @@ export async function createRelayDepositQuote({
 export async function getRelayIntentStatus(
   requestId: string,
 ): Promise<RelayStatusResponse> {
-  const url = new URL(`${RELAY_API_BASE}/intents/status/v3`);
+  const url = new URL(
+    `${RELAY_API_BASE}/intents/status/v3`,
+  );
+
   url.searchParams.set("requestId", requestId);
 
   const response = await fetch(url.toString(), {
@@ -552,8 +632,13 @@ export async function getRelayIntentStatus(
     );
   }
 
-  if (!isRecord(data) || typeof data.status !== "string") {
-    throw new Error("Relay status response did not include a status.");
+  if (
+    !isRecord(data) ||
+    typeof data.status !== "string"
+  ) {
+    throw new Error(
+      "Relay status response did not include a status.",
+    );
   }
 
   return data as RelayStatusResponse;
