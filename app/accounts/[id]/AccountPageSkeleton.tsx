@@ -64,11 +64,13 @@ function GoalSkeleton() {
   return (
     <div className="relative flex min-h-0 flex-col overflow-hidden rounded-[26px] bg-zinc-950/80 px-4 py-3 ring-1 ring-zinc-900 sm:min-h-[166px] sm:px-5 sm:py-4">
       {/* MOBILE */}
-      <div className="md:hidden flex flex-col gap-2">
+      <div className="flex flex-col gap-2 md:hidden">
         <GoalBarsSkeleton />
 
         <div className="flex items-center justify-between gap-3">
-          <SkeletonBlock className="h-4 w-10" />
+          <div className="text-[17px] font-medium leading-tight text-zinc-500">
+            Goal
+          </div>
 
           <div className="flex shrink-0 items-center gap-2">
             <SkeletonBlock className="h-4 w-24" />
