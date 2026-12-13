@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -148,42 +149,28 @@ export default function AppSidebar() {
         </div>
       </aside>
 
-      {/* Bottom fade behind floating mobile nav */}
+      {/* Mobile bottom fade */}
       <div
         aria-hidden="true"
         className={[
-          "pointer-events-none fixed inset-x-0 bottom-0 z-40 h-[100px] md:hidden",
+          "pointer-events-none fixed inset-x-0 bottom-0 z-40 h-[110px] md:hidden",
           "bg-gradient-to-t",
-          "from-[#09090b]",
-          "from-20%",
-          "via-[#09090b]/80",
-          "via-50%",
+          "from-[#09090b] from-35%",
+          "via-[#09090b]/85 via-65%",
           "to-transparent",
         ].join(" ")}
       />
 
-      {/* Mobile floating nav */}
+      {/* Mobile nav - icons only, no pill or opaque background */}
       <nav
         className={[
-          "fixed left-1/2 z-50 isolate md:hidden",
+          "fixed left-1/2 z-50 md:hidden",
           "bottom-[calc(env(safe-area-inset-bottom)+10px)]",
           "w-[290px] max-w-[calc(100vw-32px)]",
           "-translate-x-1/2",
-          "overflow-hidden rounded-full",
-          "border border-zinc-800/80",
           "[backface-visibility:hidden]",
         ].join(" ")}
       >
-        <div
-          aria-hidden="true"
-          className={[
-            "pointer-events-none absolute inset-0",
-            "bg-[#09090b]/95 backdrop-blur",
-            "[backface-visibility:hidden]",
-            "[transform:translateZ(0)]",
-          ].join(" ")}
-        />
-
         <div className="relative h-[68px]">
           <div className="relative z-10 grid h-full grid-cols-3">
             {MOBILE_NAV_LINKS.map((item) => {
