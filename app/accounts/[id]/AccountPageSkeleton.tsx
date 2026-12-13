@@ -1,3 +1,4 @@
+
 function SkeletonBlock({ className = "" }: { className?: string }) {
   return <div className={`animate-pulse rounded-md bg-zinc-900 ${className}`} />;
 }
@@ -12,7 +13,6 @@ function TopSummarySkeleton() {
       <div className="flex flex-1 flex-col items-center justify-center pt-3 pb-2 text-center sm:items-start sm:justify-start sm:pt-5 sm:pb-0 sm:text-left">
         <div className="flex max-w-full items-end justify-center gap-3 sm:justify-start">
           <SkeletonBlock className="h-[43px] w-[236px] max-w-[calc(100vw-96px)] rounded-lg sm:h-11 sm:w-64 lg:h-12 lg:w-72" />
-
           <SkeletonBlock className="mb-1 hidden h-3.5 w-24 shrink-0 self-end rounded-md sm:block lg:h-4" />
         </div>
 
@@ -59,27 +59,40 @@ function GoalBarsSkeleton() {
   return <ResponsiveBarsSkeleton />;
 }
 
+
 function GoalSkeleton() {
   return (
-    <div className="relative flex min-h-[132px] flex-col overflow-hidden rounded-[26px] bg-zinc-950/80 px-4 py-4 ring-1 ring-zinc-900 sm:min-h-[166px] sm:px-5">
-      <div className="relative flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <div className="text-[17px] font-medium leading-tight text-zinc-500">
-            Goal
+    <div className="relative flex min-h-0 flex-col overflow-hidden rounded-[26px] bg-zinc-950/80 px-4 py-3 ring-1 ring-zinc-900 sm:min-h-[166px] sm:px-5 sm:py-4">
+      {/* MOBILE */}
+      <div className="md:hidden flex flex-col gap-2">
+        <GoalBarsSkeleton />
+
+        <div className="flex items-center justify-between gap-3">
+          <SkeletonBlock className="h-4 w-10" />
+
+          <div className="flex shrink-0 items-center gap-2">
+            <SkeletonBlock className="h-4 w-24" />
+            <SkeletonBlock className="h-3 w-8" />
           </div>
-
-          <SkeletonBlock className="mt-2 hidden h-[34px] w-36 sm:block sm:w-40" />
-          <SkeletonBlock className="mt-1 hidden h-4 w-32 sm:block" />
-        </div>
-
-        <div className="min-w-0 pt-0.5 text-right sm:hidden">
-          <SkeletonBlock className="ml-auto h-[26px] w-28" />
-          <SkeletonBlock className="ml-auto mt-1 h-4 w-24" />
         </div>
       </div>
 
-      <div className="relative mt-auto pt-2">
-        <GoalBarsSkeleton />
+      {/* DESKTOP */}
+      <div className="hidden md:flex md:flex-1 md:flex-col">
+        <div className="relative flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <div className="text-[17px] font-medium leading-tight text-zinc-500">
+              Goal
+            </div>
+
+            <SkeletonBlock className="mt-2 h-[34px] w-36 sm:w-40" />
+            <SkeletonBlock className="mt-1 h-4 w-32" />
+          </div>
+        </div>
+
+        <div className="relative mt-auto pt-2">
+          <GoalBarsSkeleton />
+        </div>
       </div>
     </div>
   );

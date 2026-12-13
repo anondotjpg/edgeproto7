@@ -1,3 +1,4 @@
+
 "use client";
 
 import type React from "react";
@@ -62,7 +63,6 @@ type AccountRow = {
   failure_reason: string | null;
   account_name: string | null;
   updated_at: string | null;
-
   funded_at?: string | null;
   funded_started_at: string | null;
   funded_starting_balance: number | null;
@@ -243,12 +243,8 @@ function SegmentedProgressBars({
     <>
       <style>{`
         @keyframes segmented-progress-fill {
-          from {
-            transform: scaleX(0);
-          }
-          to {
-            transform: scaleX(var(--target-scale));
-          }
+          from { transform: scaleX(0); }
+          to { transform: scaleX(var(--target-scale)); }
         }
 
         @keyframes segmented-progress-failed-blink {
@@ -900,7 +896,7 @@ export default function AccountPage() {
 
   return (
     <div className="min-h-screen bg-[#09090b] text-white">
-      <div className="mx-auto w-full max-w-7xl px-4 pt-20 pb-32 sm:px-6 md:py-15 md:pb-24">
+      <div className="mx-auto w-full max-w-7xl px-4 pt-20 pb-32 sm:px-6 md:pb-24">
         <section>
           <div
             className={[
@@ -941,45 +937,67 @@ export default function AccountPage() {
               </div>
             </div>
 
-            {!shouldDisplayFundedData ? (
-              <div className="relative flex min-h-[132px] flex-col overflow-hidden rounded-[26px] bg-zinc-950/80 ring-1 ring-zinc-900 px-4 py-4 sm:min-h-[166px] sm:px-5">
 
-                <div className="relative flex items-start justify-between gap-4">
-                  <div className="min-w-0">
+            {!shouldDisplayFundedData ? (
+              <div className="relative flex min-h-0 flex-col overflow-hidden rounded-[26px] bg-zinc-950/80 ring-1 ring-zinc-900 px-4 py-3 sm:min-h-[166px] sm:px-5 sm:py-4">
+                {/* MOBILE */}
+                <div className="md:hidden flex flex-col gap-2">
+                  <GoalProgressBar
+                    value={goalProgress}
+                    failedFinal={isAccountFailed && goalProgress > 0}
+                  />
+
+                  <div className="flex items-center justify-between gap-3">
                     <div
                       className={[
-                        "text-[17px] font-medium leading-tight",
+                        "text-[14px] font-medium leading-tight",
                         isAccountFailed ? "text-red-300/70" : "text-zinc-500",
                       ].join(" ")}
                     >
                       {isAccountFailed ? "Failed" : "Goal"}
                     </div>
 
-                    <div className="mt-2 hidden min-h-[34px] truncate text-[28px] font-semibold leading-tight tracking-tight text-zinc-100 sm:block">
-                      {formatMoney(ruleEquity)}
-                    </div>
+                    <div className="flex shrink-0 items-center gap-2 text-right">
+                      <span className="text-[13px] font-semibold tracking-tight text-zinc-300 tabular-nums">
+                        {formatMoney(profitTargetBalance)}
+                      </span>
 
-                    <div className="mt-1 hidden truncate text-[13px] font-medium leading-tight text-zinc-500 sm:block">
-                      of {formatMoney(profitTargetBalance)} goal
-                    </div>
-                  </div>
-
-                  <div className="min-w-0 pt-0.5 text-right sm:hidden">
-                    <div className="truncate text-[22px] font-semibold leading-tight tracking-tight text-zinc-100">
-                      {formatMoney(ruleEquity)}
-                    </div>
-
-                    <div className="mt-1 truncate text-[12px] font-medium leading-tight text-zinc-500">
-                      of {formatMoney(profitTargetBalance)} goal
+                      <span className="text-[11px] font-semibold text-zinc-500 tabular-nums">
+                        {Math.round(goalProgress)}%
+                      </span>
                     </div>
                   </div>
                 </div>
 
-                <div className="relative mt-auto pt-2">
-                  <GoalProgressBar
-                    value={goalProgress}
-                    failedFinal={isAccountFailed && goalProgress > 0}
-                  />
+                {/* DESKTOP */}
+                <div className="hidden md:flex md:flex-1 md:flex-col">
+                  <div className="relative flex items-start justify-between gap-4">
+                    <div className="min-w-0">
+                      <div
+                        className={[
+                          "text-[17px] font-medium leading-tight",
+                          isAccountFailed ? "text-red-300/70" : "text-zinc-500",
+                        ].join(" ")}
+                      >
+                        {isAccountFailed ? "Failed" : "Goal"}
+                      </div>
+
+                      <div className="mt-2 min-h-[34px] truncate text-[28px] font-semibold leading-tight tracking-tight text-zinc-100">
+                        {formatMoney(ruleEquity)}
+                      </div>
+
+                      <div className="mt-1 truncate text-[13px] font-medium leading-tight text-zinc-500">
+                        of {formatMoney(profitTargetBalance)} goal
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="relative mt-auto pt-2">
+                    <GoalProgressBar
+                      value={goalProgress}
+                      failedFinal={isAccountFailed && goalProgress > 0}
+                    />
+                  </div>
                 </div>
               </div>
             ) : null}
