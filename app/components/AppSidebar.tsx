@@ -166,7 +166,7 @@ export default function AppSidebar() {
         className={[
           "fixed left-1/2 z-50 md:hidden",
           "bottom-[calc(env(safe-area-inset-bottom)+10px)]",
-          "w-[290px] max-w-[calc(100vw-32px)]",
+          "w-[340px] max-w-[calc(100vw-24px)]",
           "-translate-x-1/2",
           "[backface-visibility:hidden]",
         ].join(" ")}
