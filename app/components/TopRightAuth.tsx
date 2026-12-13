@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from "next/image";
@@ -67,7 +68,7 @@ export default function TopRightAuth() {
     "relative inline-flex h-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden whitespace-nowrap rounded-full border border-[#6b5520] bg-linear-to-br from-[#e0b84b] via-[#cfa13a] to-[#b68b2d] px-4 text-[13px] font-bold leading-none text-[#120d02] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] transition-colors duration-150 hover:from-[#cfa13a] hover:via-[#bd9130] hover:to-[#9f7626]";
 
   const phoneGoldButtonClassName =
-    "relative inline-flex h-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden whitespace-nowrap rounded-full border border-[#6b5520] bg-linear-to-br from-[#e0b84b] via-[#cfa13a] to-[#b68b2d] px-4 text-[13px] font-bold leading-none text-[#120d02] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] transition-colors duration-150 active:shadow-none";
+    "relative inline-flex h-11 shrink-0 cursor-pointer items-center justify-center overflow-hidden whitespace-nowrap rounded-lg border border-[#6b5520] bg-linear-to-br from-[#e0b84b] via-[#cfa13a] to-[#b68b2d] px-5 text-[14px] font-bold leading-none text-[#120d02] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] transition-colors duration-150 active:shadow-none";
 
   const avatarSeed =
     user?.id || user?.wallet?.address || user?.email?.address || "edge-user";
@@ -105,14 +106,14 @@ export default function TopRightAuth() {
     <button
       type="button"
       onClick={() => setMenuOpen((open) => !open)}
-      className="relative flex h-9 w-9 cursor-pointer items-center justify-start rounded-full"
+      className="relative flex h-[43px] w-[43px] cursor-pointer items-center justify-start rounded-full"
       aria-haspopup="menu"
       aria-expanded={menuOpen}
       aria-label="Open account menu"
     >
-      <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full">
+      <span className="flex h-[43px] w-[43px] items-center justify-center overflow-hidden rounded-full">
         <Avatar
-          size={36}
+          size={43}
           name={`Edge-${avatarSeed}`}
           variant="pixel"
           colors={avatarColors}
@@ -202,15 +203,15 @@ export default function TopRightAuth() {
   );
 
   const phoneLeftControl = !ready ? (
-    <span className="h-8 w-8 shrink-0 animate-pulse rounded-full bg-zinc-900" />
+    <span className="h-[43px] w-[43px] shrink-0 animate-pulse rounded-full bg-zinc-900" />
   ) : authenticated ? (
     phoneAvatarButton
   ) : (
-    <span className="h-9 w-9 shrink-0" aria-hidden="true" />
+    <span className="h-[43px] w-[43px] shrink-0" aria-hidden="true" />
   );
 
   const phoneRightControl = !ready ? (
-    <span className="h-9 w-[68px] shrink-0 animate-pulse rounded-full bg-zinc-900" />
+    <span className="h-11 w-[76px] shrink-0 animate-pulse rounded-lg bg-zinc-900" />
   ) : authenticated ? (
     <Link href="/accounts" className={phoneGoldButtonClassName}>
       {shimmer}
@@ -236,15 +237,15 @@ export default function TopRightAuth() {
             <Link
               href="/"
               aria-label="Edge home"
-              className="pointer-events-auto flex h-[30.6px] items-center justify-center"
+              className="pointer-events-auto flex h-[37px] items-center justify-center"
             >
               <Image
                 src="/logo.png"
                 alt="Edge"
-                width={95}
-                height={31}
+                width={114}
+                height={37}
                 priority
-                className="h-[30.6px] w-auto object-contain"
+                className="h-[37px] w-auto object-contain"
               />
             </Link>
 
