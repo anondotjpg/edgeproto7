@@ -68,7 +68,7 @@ function GoalSkeleton() {
         <GoalBarsSkeleton />
 
         <div className="flex items-center justify-between gap-3">
-          <div className="text-[17px] font-medium leading-tight text-zinc-500">
+          <div className="text-[14px] font-medium leading-tight text-zinc-500">
             Goal
           </div>
 
