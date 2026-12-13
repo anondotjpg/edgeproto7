@@ -275,7 +275,7 @@ function PositionsTableSkeleton() {
 export default function AccountPageSkeleton() {
   return (
     <div className="min-h-screen bg-[#09090b] text-white">
-      <div className="mx-auto w-full max-w-7xl px-4 pt-20 pb-32 sm:px-6 md:py-15 md:pb-24">
+      <div className="mx-auto w-full max-w-7xl px-4 pt-20 pb-32 sm:px-6 md:pb-24">
         <section>
           <div className="grid items-stretch gap-3 lg:grid-cols-2">
             <TopSummarySkeleton />
