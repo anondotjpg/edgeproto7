@@ -387,8 +387,10 @@ function getForcedMobileTeamNameLines(value: string) {
 
 function getTeamDisplayName(team: string, info?: TeamInfo) {
   const cleanAlias = info?.alias?.trim();
-
   if (cleanAlias) return cleanAlias;
+
+  const cleanName = info?.name?.trim();
+  if (cleanName) return cleanName;
 
   return team;
 }
